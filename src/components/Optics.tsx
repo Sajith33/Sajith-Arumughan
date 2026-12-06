@@ -6,37 +6,6 @@ export function Optics() {
     function configure() {
       dispose()
       if (query.matches) return
-      const figure = document.querySelector<HTMLElement>('.model-stage')
-      let visible = true,
-        velocity = 0,
-        position = 0,
-        last = scrollY,
-        frame = 0
-      const io = new IntersectionObserver((entries) => {
-        visible = entries[0].isIntersecting
-      })
-      if (figure) io.observe(figure)
-      function spring() {
-        velocity -= position * 0.052
-        velocity *= 0.81
-        position += velocity
-        figure?.style.setProperty('--wave', position.toFixed(2) + 'px')
-        if (visible && Math.abs(position) + Math.abs(velocity) > 0.12)
-          frame = requestAnimationFrame(spring)
-        else {
-          frame = 0
-          position = velocity = 0
-          figure?.style.setProperty('--wave', '0px')
-        }
-      }
-      function scroll() {
-        const y = scrollY,
-          delta = y - last
-        last = y
-        if (!visible || !figure) return
-        velocity += Math.max(-2.7, Math.min(2.7, delta * 0.05))
-        if (!frame) frame = requestAnimationFrame(spring)
-      }
       let target: HTMLElement | null = null,
         raf = 0,
         x = 0,
@@ -99,19 +68,14 @@ export function Optics() {
       document.addEventListener('pointerdown', down, { passive: true })
       document.addEventListener('pointercancel', reset)
       document.addEventListener('pointerleave', reset)
-      window.addEventListener('scroll', scroll, { passive: true })
       dispose = () => {
-        cancelAnimationFrame(frame)
         cancelAnimationFrame(raf)
         reset()
-        io.disconnect()
         reveals.disconnect()
         document.removeEventListener('pointermove', move)
         document.removeEventListener('pointerdown', down)
         document.removeEventListener('pointercancel', reset)
         document.removeEventListener('pointerleave', reset)
-        window.removeEventListener('scroll', scroll)
-        figure?.style.removeProperty('--wave')
       }
     }
     configure()

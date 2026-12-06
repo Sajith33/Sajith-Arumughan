@@ -1,15 +1,131 @@
+import { useState } from 'react'
 import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Download,
   MapPin,
-  ScanLine,
+  Pause,
+  Play,
+  Mail,
+  Linkedin,
+  Github,
+  GraduationCap,
+  FlaskConical,
 } from 'lucide-react'
-import { media, person, positions } from '../data/portfolio'
-export default function Hero({ onProfile }: { onProfile: () => void }) {
+import { education, media, person, positions } from '../data/portfolio'
+import { LiquidBackdrop } from './LiquidBackdrop'
+
+function GlassDeck({ onProfile }: { onProfile: () => void }) {
+  const [field, ...role] = positions[0].title.split(' ')
+  const degree =
+    education.find((e) => e.overviewInstitution)?.title || 'Academic timeline'
+  const shortcuts = [
+    { label: 'Email Sajith', href: 'mailto:' + person.email, Icon: Mail },
+    { label: 'Open LinkedIn profile', href: person.linkedin, Icon: Linkedin },
+    { label: 'Open GitHub profile', href: person.github, Icon: Github },
+    {
+      label: 'Download résumé PDF',
+      href: media(person.resume),
+      Icon: Download,
+      download: true,
+    },
+  ]
   return (
-    <section className="hero" id="home" aria-labelledby="hero-title">
+    <div className="glass-stage">
+      <div
+        className="glass-deck"
+        role="group"
+        aria-label="Professional profile and quick links"
+      >
+        <button
+          className="glass-tile tile-role"
+          onClick={onProfile}
+          data-glass-lens
+          data-optic
+          aria-label={
+            'Current role ' +
+            positions[0].title +
+            ' View profile — ' +
+            person.name
+          }
+        >
+          <span className="tile-label">Current role</span>
+          <span className="tile-value">{field}</span>
+          <span className="tile-detail">{role.join(' ')}</span>
+          <span className="tile-foot">
+            <img
+              src={media('portrait-avatar.webp')}
+              width="28"
+              height="28"
+              alt=""
+            />
+            <span>View profile</span>
+            <ArrowUpRight size={13} />
+          </span>
+        </button>
+        <a
+          className="glass-tile tile-degree"
+          href="#education"
+          data-glass-lens
+          data-optic
+          aria-label={degree + ' — View education'}
+        >
+          <span className="tile-label">Education</span>
+          <span className="tile-value">{degree.split(' ')[0]}</span>
+          <span className="tile-detail">
+            {degree.split(' ').slice(1).join(' ')}
+          </span>
+          <span className="tile-foot">
+            <GraduationCap size={19} />
+            <ArrowUpRight size={13} />
+          </span>
+        </a>
+        <a
+          className="glass-tile tile-lab"
+          href="#expertise"
+          data-glass-lens
+          data-optic
+        >
+          <span className="tile-label">At the bench</span>
+          <span className="tile-value">HPLC &amp; GC</span>
+          <span className="tile-detail">Instrumentation</span>
+          <span className="tile-foot">
+            <FlaskConical size={16} />
+            <span>Lab galleries</span>
+            <ArrowUpRight size={13} />
+          </span>
+        </a>
+        {shortcuts.map(({ label, href, Icon, download }) => (
+          <a
+            key={label}
+            className="glass-tile tile-icon"
+            data-glass-lens
+            data-optic
+            href={href}
+            download={download || undefined}
+            target={href.startsWith('https:') ? '_blank' : undefined}
+            rel={href.startsWith('https:') ? 'noreferrer' : undefined}
+            aria-label={label}
+            title={label}
+          >
+            <Icon aria-hidden="true" />
+          </a>
+        ))}
+      </div>
+    </div>
+  )
+}
+export default function Hero({ onProfile }: { onProfile: () => void }) {
+  const [paused, setPaused] = useState(false)
+  return (
+    <section
+      className="hero"
+      id="home"
+      aria-labelledby="hero-title"
+      data-paused={paused}
+    >
+      <LiquidBackdrop />
       <div className="wrap">
         <div className="hero-body">
           <div className="hero-copy">
@@ -41,90 +157,45 @@ export default function Hero({ onProfile }: { onProfile: () => void }) {
                 href={media(person.resume)}
                 download
                 className="button secondary"
+                data-glass-lens
                 data-optic
                 data-ripple
               >
-                <Download size={15} /> Download Résumé
+                <Download size={15} />
+                Download Résumé
               </a>
               <a href="#contact" className="text-link">
                 Connect With Me <ArrowUpRight size={14} />
               </a>
             </div>
           </div>
-          <div className="model-stage" data-optic>
-            <div className="model-orbits" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </div>
-            <div className="model-cross cross-a" aria-hidden="true">
-              +
-            </div>
-            <div className="model-cross cross-b" aria-hidden="true">
-              +
-            </div>
-            <div className="model-caption">
-              <ScanLine size={13} />
-              Fig. 01 <i />
-              Molecular model
-            </div>
-            <div className="model-shadow" aria-hidden="true" />
-            <img
-              className="molecule"
-              src={media('molecule.webp')}
-              srcSet={
-                media('molecule-small.webp') +
-                ' 600w, ' +
-                media('molecule-medium.webp') +
-                ' 800w, ' +
-                media('molecule.webp') +
-                ' 1100w'
-              }
-              sizes="(max-width: 720px) 90vw, 47vw"
-              width="1100"
-              height="920"
-              alt="Glass and titanium ball-and-stick molecular illustration"
-              fetchPriority="high"
-            />
-            <button
-              className="identity-glass"
-              onClick={onProfile}
-              data-optic
-              aria-label={
-                person.name + ' ' + positions[0].title + ' — View profile'
-              }
-            >
-              <img
-                src={media('portrait-avatar.webp')}
-                width="46"
-                height="46"
-                alt="Portrait of Sajith Arumughan"
-              />
-              <span>
-                <strong>{person.name}</strong>
-                <small>
-                  <i />
-                  {positions[0].title}
-                </small>
-              </span>
-              <ArrowUpRight size={15} />
-            </button>
-            <span className="figure-axis" aria-hidden="true">
-              x ─┼─ y
-            </span>
-          </div>
+          <GlassDeck onProfile={onProfile} />
         </div>
         <div className="hero-foot">
           <span>
             <MapPin size={14} />
             {person.location}
           </span>
-          <a href="#about">
-            <span className="scroll-icon">
-              <ArrowDown size={11} />
-            </span>
-            Scroll to explore
-          </a>
+          <div className="hero-tools">
+            <button
+              className="motion-control"
+              onClick={() => setPaused((v) => !v)}
+              aria-label={
+                paused ? 'Play background motion' : 'Pause background motion'
+              }
+              title={
+                paused ? 'Play background motion' : 'Pause background motion'
+              }
+            >
+              {paused ? <Play size={13} /> : <Pause size={13} />}
+            </button>
+            <a href="#about">
+              <span className="scroll-icon">
+                <ArrowDown size={11} />
+              </span>
+              Scroll to explore
+            </a>
+          </div>
         </div>
       </div>
     </section>

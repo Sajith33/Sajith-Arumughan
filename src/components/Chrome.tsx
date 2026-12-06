@@ -25,7 +25,7 @@ export function Brand() {
 export function Header({ home }: { home: boolean }) {
   const [active, setActive] = useState(home ? 'home' : ''),
     [open, setOpen] = useState(false),
-    [dark, setDark] = useState(false),
+    [dark, setDark] = useState(true),
     [scrolled, setScrolled] = useState(false)
   const nav = useRef<HTMLElement>(null),
     menu = useRef<HTMLButtonElement>(null)
@@ -128,7 +128,14 @@ export function Header({ home }: { home: boolean }) {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <header ref={nav} className={'header' + (scrolled ? ' scrolled' : '')}>
+      <header
+        ref={nav}
+        className={
+          'header' +
+          (home ? ' home-header' : '') +
+          (scrolled ? ' scrolled' : '')
+        }
+      >
         <div className="nav-shell">
           <Brand />
           <nav
