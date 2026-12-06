@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sajith33.github.io/Sajith-Arumughan/portfolio/sitemap.xml
