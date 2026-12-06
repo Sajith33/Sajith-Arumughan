@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Menu, X, Sun, Moon, ArrowUpRight } from 'lucide-react'
+import { Menu, X, Sun, Moon, Pause, Play, ArrowUpRight } from 'lucide-react'
 import { base, person } from '../data/portfolio'
 const links = [
   'Home',
@@ -26,11 +26,13 @@ export function Header({ home }: { home: boolean }) {
   const [active, setActive] = useState(home ? 'home' : ''),
     [open, setOpen] = useState(false),
     [dark, setDark] = useState(true),
+    [paused, setPaused] = useState(false),
     [scrolled, setScrolled] = useState(false)
   const nav = useRef<HTMLElement>(null),
     menu = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     setDark(document.documentElement.dataset.theme === 'dark')
+    setPaused(document.documentElement.dataset.paused === 'true')
     let frame = 0
     function update() {
       const scroll = window.scrollY,
@@ -91,6 +93,14 @@ export function Header({ home }: { home: boolean }) {
       window.removeEventListener('resize', resize)
     }
   }, [open])
+  function toggleMotion() {
+    const next = !paused
+    document.documentElement.dataset.paused = String(next)
+    setPaused(next)
+    try {
+      localStorage.setItem('sajith-motion-paused', String(next))
+    } catch {}
+  }
   function theme() {
     const next = dark ? 'light' : 'dark'
     const apply = () => {
@@ -136,9 +146,10 @@ export function Header({ home }: { home: boolean }) {
           (scrolled ? ' scrolled' : '')
         }
       >
-        <div className="nav-shell">
+        <div className="nav-shell" data-glass-lens>
           <Brand />
           <nav
+            data-menu-lens={open || undefined}
             id="primary-nav"
             aria-label="Primary"
             className={open ? 'nav-links open' : 'nav-links'}
@@ -158,6 +169,18 @@ export function Header({ home }: { home: boolean }) {
             ))}
           </nav>
           <div className="nav-actions">
+            <button
+              className="motion-control"
+              onClick={toggleMotion}
+              aria-label={
+                paused ? 'Play background motion' : 'Pause background motion'
+              }
+              title={
+                paused ? 'Play background motion' : 'Pause background motion'
+              }
+            >
+              {paused ? <Play size={15} /> : <Pause size={15} />}
+            </button>
             <button
               className="theme-toggle"
               aria-label={'Switch to ' + (dark ? 'light' : 'dark') + ' theme'}
@@ -186,7 +209,7 @@ export function Header({ home }: { home: boolean }) {
 export function Footer() {
   return (
     <footer className="site-footer">
-      <div className="wrap footer-inner">
+      <div className="wrap footer-inner" data-widget>
         <Brand />
         <span>
           © {new Date().getUTCFullYear()} {person.name}
@@ -247,6 +270,7 @@ export function Dialog({
     <dialog
       ref={dialog}
       className="detail-dialog"
+      data-widget
       aria-labelledby="dialog-heading"
       onCancel={(e) => {
         e.preventDefault()

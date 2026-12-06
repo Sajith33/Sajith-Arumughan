@@ -54,7 +54,12 @@ function Overview() {
         </a>
       </SectionHeading>
       <div className="overview-grid" data-reveal>
-        <a className="overview-card role-card" href="#experience" data-optic>
+        <a
+          className="overview-card role-card"
+          data-widget
+          href="#experience"
+          data-optic
+        >
           <div className="card-overline">
             <BriefcaseBusiness size={17} />
             Current role
@@ -71,7 +76,12 @@ function Overview() {
             <ArrowUpRight size={16} />
           </span>
         </a>
-        <a className="overview-card degree-card" href="#education" data-optic>
+        <a
+          className="overview-card degree-card"
+          data-widget
+          href="#education"
+          data-optic
+        >
           <div className="card-overline">
             <GraduationCap size={19} />
             Education
@@ -85,7 +95,12 @@ function Overview() {
             <ArrowUpRight size={16} />
           </span>
         </a>
-        <a className="overview-card analysis-card" href="#expertise" data-optic>
+        <a
+          className="overview-card analysis-card"
+          data-widget
+          href="#expertise"
+          data-optic
+        >
           <div className="card-overline">
             <FlaskConical size={17} />
             Instrumentation
@@ -108,7 +123,7 @@ function Overview() {
           </svg>
         </a>
       </div>
-      <div className="about-note">
+      <div className="about-note" data-widget>
         <p>{person.biography}</p>
         <span>
           <MapPin size={14} />
@@ -132,7 +147,11 @@ function Disclosure({
   const [open, setOpen] = useState(false),
     panel = useId()
   return (
-    <article className={'disclosure' + (open ? ' expanded' : '')}>
+    <article
+      data-widget
+      data-optic
+      className={'disclosure' + (open ? ' expanded' : '')}
+    >
       <h3>
         <button
           aria-expanded={open}
@@ -239,6 +258,7 @@ function Expertise({ view }: { view: (i: number) => void }) {
         <SectionHeading label="Expertise" title="Technical repertoire" />
         <div
           className="skill-tabs"
+          data-widget
           role="tablist"
           aria-label="Technical expertise categories"
         >
@@ -277,6 +297,7 @@ function Expertise({ view }: { view: (i: number) => void }) {
           aria-labelledby={'skill-tab-' + category}
           tabIndex={0}
           className="skill-panel"
+          data-widget
         >
           <p>{skills[category].intro}</p>
           <div className="tags">
@@ -290,6 +311,8 @@ function Expertise({ view }: { view: (i: number) => void }) {
             <button
               key={m.short}
               className="instrument-card"
+              data-widget
+              data-optic
               onClick={() => view(i)}
             >
               <img
@@ -320,7 +343,12 @@ function Research({ view }: { view: (i: number) => void }) {
       <SectionHeading label="Research" title="Selected research" />
       <div className="research-grid" data-reveal>
         {projects.map((p, i) => (
-          <article key={p.slug} className="research-card">
+          <article
+            key={p.slug}
+            className="research-card"
+            data-widget
+            data-optic
+          >
             <div
               className={'research-art research-art-' + (i % 2)}
               aria-hidden="true"
@@ -367,7 +395,7 @@ function Growth() {
           {growth.map((g, i) => {
             const Icon = icons[i % icons.length]
             return (
-              <article key={g.title}>
+              <article key={g.title} data-widget data-optic>
                 <Icon strokeWidth={1.4} size={26} />
                 <h3>{g.title}</h3>
                 <ul>
@@ -411,7 +439,7 @@ function Contact() {
           Email me <ArrowUpRight size={15} />
         </a>
       </div>
-      <div className="contact-info">
+      <div className="contact-info" data-widget>
         {links.map(({ Icon, label, href }) => (
           <a
             href={href}
@@ -533,7 +561,11 @@ export function Portfolio() {
             </SectionHeading>
             <div className="article-list">
               {articles.slice(0, 3).map((a) => (
-                <a key={a.slug} href={base + 'knowledge/' + a.slug + '/'}>
+                <a
+                  data-widget
+                  key={a.slug}
+                  href={base + 'knowledge/' + a.slug + '/'}
+                >
                   <small>{a.category}</small>
                   <h3>{a.title}</h3>
                   <p>{a.summary}</p>

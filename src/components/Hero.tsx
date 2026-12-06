@@ -1,12 +1,9 @@
-import { useState } from 'react'
 import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Download,
   MapPin,
-  Pause,
-  Play,
   Mail,
   Linkedin,
   Github,
@@ -14,7 +11,6 @@ import {
   FlaskConical,
 } from 'lucide-react'
 import { education, media, person, positions } from '../data/portfolio'
-import { LiquidBackdrop } from './LiquidBackdrop'
 
 function GlassDeck({ onProfile }: { onProfile: () => void }) {
   const [field, ...role] = positions[0].title.split(' ')
@@ -117,15 +113,8 @@ function GlassDeck({ onProfile }: { onProfile: () => void }) {
   )
 }
 export default function Hero({ onProfile }: { onProfile: () => void }) {
-  const [paused, setPaused] = useState(false)
   return (
-    <section
-      className="hero"
-      id="home"
-      aria-labelledby="hero-title"
-      data-paused={paused}
-    >
-      <LiquidBackdrop />
+    <section className="hero" id="home" aria-labelledby="hero-title">
       <div className="wrap">
         <div className="hero-body">
           <div className="hero-copy">
@@ -177,18 +166,6 @@ export default function Hero({ onProfile }: { onProfile: () => void }) {
             {person.location}
           </span>
           <div className="hero-tools">
-            <button
-              className="motion-control"
-              onClick={() => setPaused((v) => !v)}
-              aria-label={
-                paused ? 'Play background motion' : 'Pause background motion'
-              }
-              title={
-                paused ? 'Play background motion' : 'Pause background motion'
-              }
-            >
-              {paused ? <Play size={13} /> : <Pause size={13} />}
-            </button>
             <a href="#about">
               <span className="scroll-icon">
                 <ArrowDown size={11} />

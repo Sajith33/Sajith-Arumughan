@@ -17,7 +17,6 @@ export type Frame = {
   light: boolean
 }
 type Renderer = { draw: (frame: Frame) => void; dispose: () => void }
-const MAX_LENSES = 10
 const vertex = `attribute vec2 point;void main(){gl_Position=vec4(point,0.,1.);}`
 const fragment = `
 precision highp float;
@@ -25,9 +24,9 @@ uniform vec2 viewport;
 uniform vec2 pixels;
 uniform vec4 picture;
 uniform vec2 bend;
-uniform vec4 lens[10];
-uniform float radius[10];
-uniform int count;
+uniform vec4 lens;
+uniform float radius;
+uniform bool inLens;
 uniform sampler2D image;
 uniform float pearl;
 
@@ -40,15 +39,13 @@ void main(){
  vec2 p=vec2(gl_FragCoord.x/pixels.x,1.-gl_FragCoord.y/pixels.y)*viewport;
  vec2 offset=vec2(0.),normal=vec2(0.);
  float glint=0.,rim=0.,dispersion=0.;
- for(int i=0;i<10;i++){
-  if(i>=count)break;
-  vec4 box=lens[i];vec2 local=p-box.xy;vec2 halfSize=box.zw;
-  if(abs(local.x)>halfSize.x||abs(local.y)>halfSize.y)continue;
-  float r=radius[i];
+ if(inLens){
+  vec2 local=p-lens.xy;vec2 halfSize=lens.zw;
+  float r=radius;
   vec2 q=abs(local)-halfSize+r;
   vec2 outer=max(q,0.);
   float edge=length(outer)+min(max(q.x,q.y),0.)-r;
-  if(edge>0.)continue;
+  if(edge>0.)discard;
   if(length(outer)>.001)normal=sign(local)*normalize(outer);
   else normal=(q.x>q.y)?vec2(sign(local.x),0.):vec2(0.,sign(local.y));
   float bevel=clamp(min(halfSize.x,halfSize.y)*.29,5.,20.);
@@ -62,7 +59,6 @@ void main(){
   rim=exp(-distanceInside*1.6);
   glint=pow(max(dot(normal,normalize(vec2(-.64,-.77))),0.),2.)*rim*.40
        +pow(max(dot(normal,normalize(vec2(.55,.83))),0.),4.)*rim*.26;
-  break;
  }
  vec3 color=sampleArt(p+offset);
  if(dispersion>.035){color.r=sampleArt(p+offset+normal*dispersion).r;color.b=sampleArt(p+offset-normal*dispersion).b;}
@@ -139,9 +135,9 @@ function webGL(canvas: HTMLCanvasElement): Renderer | null {
     pixels: uniform('pixels'),
     picture: uniform('picture'),
     bend: uniform('bend'),
-    lens: uniform('lens[0]'),
-    radius: uniform('radius[0]'),
-    count: uniform('count'),
+    lens: uniform('lens'),
+    radius: uniform('radius'),
+    inLens: uniform('inLens'),
     pearl: uniform('pearl'),
   }
   gl.activeTexture(gl.TEXTURE0)
@@ -151,8 +147,6 @@ function webGL(canvas: HTMLCanvasElement): Renderer | null {
   for (const name of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
     gl.texParameteri(gl.TEXTURE_2D, name, gl.LINEAR)
   gl.uniform1i(uniform('image'), 0)
-  const boxes = new Float32Array(MAX_LENSES * 4),
-    corners = new Float32Array(MAX_LENSES)
   let lastArt: HTMLImageElement | undefined
   return {
     dispose,
@@ -172,22 +166,33 @@ function webGL(canvas: HTMLCanvasElement): Renderer | null {
       const box = artBox(frame)
       gl.uniform4f(u.picture, box.x, box.y, box.w, box.h)
       gl.uniform2f(u.bend, frame.panY * 0.13, frame.panX * 0.095)
-      const n = Math.min(lenses.length, MAX_LENSES)
-      for (let i = 0; i < n; i++) {
-        const a = lenses[i]
-        boxes.set(
-          [a.x + a.width / 2, a.y + a.height / 2, a.width / 2, a.height / 2],
-          4 * i,
-        )
-        corners[i] = a.radius
-      }
-      gl.uniform4fv(u.lens, boxes)
-      gl.uniform1fv(u.radius, corners)
-      gl.uniform1i(u.count, n)
       gl.uniform2f(u.viewport, width, height)
       gl.uniform2f(u.pixels, w, h)
       gl.uniform1f(u.pearl, Number(frame.light))
+      // Paint the field once, then shade only the screen pixels under each visible widget.
+      gl.disable(gl.SCISSOR_TEST)
+      gl.uniform1i(u.inLens, 0)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
+      gl.enable(gl.SCISSOR_TEST)
+      gl.uniform1i(u.inLens, 1)
+      for (const l of lenses) {
+        const x = Math.max(0, Math.floor((l.x * w) / width))
+        const right = Math.min(w, Math.ceil(((l.x + l.width) * w) / width))
+        const top = Math.max(0, Math.floor((l.y * h) / height))
+        const bottom = Math.min(h, Math.ceil(((l.y + l.height) * h) / height))
+        if (right <= x || bottom <= top) continue
+        gl.scissor(x, h - bottom, right - x, bottom - top)
+        gl.uniform4f(
+          u.lens,
+          l.x + l.width / 2,
+          l.y + l.height / 2,
+          l.width / 2,
+          l.height / 2,
+        )
+        gl.uniform1f(u.radius, l.radius)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+      }
+      gl.disable(gl.SCISSOR_TEST)
     },
   }
 }
@@ -230,7 +235,17 @@ function canvas2D(canvas: HTMLCanvasElement): Renderer | null {
             lh = l.height - 2 * inset
           ctx.save()
           ctx.beginPath()
-          ctx.roundRect(x, y, lw, lh, Math.max(0, l.radius - inset))
+          const radius = Math.max(0, l.radius - inset)
+          if (typeof ctx.roundRect === 'function')
+            ctx.roundRect(x, y, lw, lh, radius)
+          else {
+            ctx.moveTo(x + radius, y)
+            ctx.arcTo(x + lw, y, x + lw, y + lh, radius)
+            ctx.arcTo(x + lw, y + lh, x, y + lh, radius)
+            ctx.arcTo(x, y + lh, x, y, radius)
+            ctx.arcTo(x, y, x + lw, y, radius)
+            ctx.closePath()
+          }
           ctx.clip()
           // Crop the source to this tile, keeping the sampling tied to the backdrop.
           const sx = (((x - cx) / zoom + cx - box.x) / box.w) * art.naturalWidth

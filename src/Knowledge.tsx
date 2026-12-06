@@ -32,7 +32,7 @@ export function Knowledge({ article }: { article?: Article }) {
       </p>
       <h1>{article?.title || 'Knowledge hub'}</h1>
       {article ? (
-        <article className="article-detail">
+        <article className="article-detail" data-widget>
           <p className="research-meta">
             <time dateTime={article.date}>{article.date}</time> ·{' '}
             {readingTime(article)} min read
@@ -56,7 +56,7 @@ export function Knowledge({ article }: { article?: Article }) {
           {articles.length > 0 ? (
             <>
               <div className="article-filters">
-                <label>
+                <label data-widget>
                   <Search size={17} />
                   <input
                     type="search"
@@ -67,6 +67,7 @@ export function Knowledge({ article }: { article?: Article }) {
                   />
                 </label>
                 <select
+                  data-widget
                   aria-label="Filter by category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
@@ -81,7 +82,11 @@ export function Knowledge({ article }: { article?: Article }) {
               </div>
               <div className="article-list" aria-live="polite">
                 {filtered.map((a) => (
-                  <a key={a.slug} href={base + 'knowledge/' + a.slug + '/'}>
+                  <a
+                    data-widget
+                    key={a.slug}
+                    href={base + 'knowledge/' + a.slug + '/'}
+                  >
                     <small>
                       {a.category} · {readingTime(a)} min read
                     </small>
@@ -107,7 +112,7 @@ export function Knowledge({ article }: { article?: Article }) {
               </div>
             </>
           ) : (
-            <div className="empty-hub">
+            <div className="empty-hub" data-widget>
               <BookOpen size={28} />
               <h2>No articles published yet</h2>
               <a className="text-link" href={base + '#research'}>

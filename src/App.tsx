@@ -1,3 +1,4 @@
+import { LiquidBackdrop } from './components/LiquidBackdrop'
 import { Header, Footer } from './components/Chrome'
 import { Portfolio } from './components/Portfolio'
 import { GlassFilter } from './components/GlassFilter'
@@ -9,6 +10,7 @@ export function App({ route }: { route: string }) {
     article = articles.find((a) => path === 'knowledge/' + a.slug)
   return (
     <>
+      <LiquidBackdrop />
       <GlassFilter />
       <Header home={!path} />
       {!path ? (
@@ -21,10 +23,12 @@ export function App({ route }: { route: string }) {
             <i />
             404
           </p>
-          <h1>Page unavailable</h1>
-          <a href={base} className="button primary">
-            Back to portfolio
-          </a>
+          <div className="missing-page" data-widget>
+            <h1>Page unavailable</h1>
+            <a href={base} className="button primary">
+              Back to portfolio
+            </a>
+          </div>
         </main>
       )}
       <Footer />
